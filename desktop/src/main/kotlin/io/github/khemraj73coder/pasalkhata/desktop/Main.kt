@@ -34,7 +34,7 @@ private class Store {
  fun tx(id:Long):List<Tx> = db().use { c -> c.prepareStatement("SELECT type,amount_paisa,note,created FROM entries WHERE party_id=? ORDER BY id DESC LIMIT 250").use { q -> q.setLong(1,id);q.executeQuery().use { r -> buildList { while(r.next()) add(Tx(r.getString(1),r.getLong(2),r.getString(3),r.getString(4))) } } } }
  fun export() { val target=Path.of(System.getProperty("user.home"),"Desktop","pasal-khata-export.csv");db().use { c -> c.createStatement().use { s -> s.executeQuery("SELECT p.name,p.phone,p.kind,e.type,e.amount_paisa,e.note,e.created FROM entries e JOIN parties p ON p.id=e.party_id ORDER BY e.id").use { r -> Files.newBufferedWriter(target).use { w -> w.appendLine("Party,Phone,Kind,Type,AmountPaisa,Note,Date");while(r.next()) { val row=(1..7).map { "\"" + (r.getString(it)?: "").replace("\"","""\""") + "\"" };w.appendLine(row.joinToString(",")) } } } } } }
 }
-private fun cash(p:Long):String { val n=kotlin.math.abs(p);return (if(p<0)"−" else "")+"रु. "+(n/100).toString().reversed().chunked(3).joinToString(","){it.reversed()}.reversed()+"."+ (n%100).toString().padStart(2,'0') }
+private fun cash(p:Long):String { val n=kotlin.math.abs(p);val whole=java.text.DecimalFormat("#,##,##0").format(n/100);return (if(p<0)"−" else "")+"रु. "+whole+"."+ (n%100).toString().padStart(2,'0') }
 private fun paisa(s:String):Long { val x=s.trim().replace(",","").split(".");require(x.size<=2);val ru=x[0].ifBlank{"0"}.toLong();val pa=if(x.size==2)x[1].padEnd(2,'0').take(2).toLong() else 0;return Math.addExact(Math.multiplyExact(ru,100),pa) }
 
 fun main()=application {
