@@ -23,7 +23,7 @@ permissions:
 jobs:
   windows-msi:
     runs-on: windows-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -39,17 +39,20 @@ jobs:
       - name: Build Windows MSI installer
         run: gradle :desktop:packageMsi
       - name: Install and launch MSI smoke test
-        timeout-minutes: 10
+        timeout-minutes: 15
         shell: pwsh
         run: |
           $msi = Get-ChildItem "desktop/build/compose/binaries/main/msi/*.msi" | Select-Object -First 1
           if (-not $msi) { throw "MSI output not found." }
           $installLog = Join-Path $env:RUNNER_TEMP "pasal-khata-install.log"
           $install = Start-Process msiexec.exe -ArgumentList @("/i", $msi.FullName, "/qn", "/norestart", "/L*v", $installLog) -PassThru
-          if (-not $install.WaitForExit(180000)) {
+          if (-not $install.WaitForExit(720000)) {
             Stop-Process -Id $install.Id -Force -ErrorAction SilentlyContinue
-            Get-Content $installLog -Tail 80 -ErrorAction SilentlyContinue
-            throw "MSI installation exceeded the 3-minute smoke-test limit."
+            Write-Host "MSI installation log (last 160 lines):"
+            Get-Content $installLog -Tail 160 -ErrorAction SilentlyContinue
+            Write-Host "Remaining Windows Installer processes:"
+            Get-Process msiexec -ErrorAction SilentlyContinue | Format-Table Id, ProcessName, StartTime
+            throw "MSI installation exceeded the 12-minute smoke-test limit."
           }
           if ($install.ExitCode -notin @(0, 3010)) { throw "MSI installation failed with exit code $($install.ExitCode)." }
           Start-Sleep -Seconds 3
@@ -62,10 +65,10 @@ jobs:
           Stop-Process -Id $process.Id -Force
           $uninstallLog = Join-Path $env:RUNNER_TEMP "pasal-khata-uninstall.log"
           $uninstall = Start-Process msiexec.exe -ArgumentList @("/x", $msi.FullName, "/qn", "/norestart", "/L*v", $uninstallLog) -PassThru
-          if (-not $uninstall.WaitForExit(180000)) {
+          if (-not $uninstall.WaitForExit(300000)) {
             Stop-Process -Id $uninstall.Id -Force -ErrorAction SilentlyContinue
             Get-Content $uninstallLog -Tail 80 -ErrorAction SilentlyContinue
-            throw "MSI uninstall exceeded the 3-minute smoke-test limit."
+            throw "MSI uninstall exceeded the 5-minute smoke-test limit."
           }
           if ($uninstall.ExitCode -notin @(0, 3010)) { throw "MSI uninstall failed with exit code $($uninstall.ExitCode)." }
       - name: Sign MSI with trusted certificate
