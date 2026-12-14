@@ -39,3 +39,8 @@ MIT licensed. Provided as-is without warranty.
 ---
 
 Created and maintained by Khemraj Bhattarai.
+
+
+## Commercial pilot
+
+A cautious pilot and commercialization plan is maintained in [docs/COMMERCIALIZATION.md](docs/COMMERCIALIZATION.md). The app is still a record-keeping aid, not certified accounting or tax software. It is not being advertised as production-ready until the documented release blockers are closed and clean-device installation and recovery tests pass.
