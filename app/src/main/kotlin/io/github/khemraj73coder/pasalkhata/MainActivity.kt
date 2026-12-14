@@ -15,7 +15,6 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import io.github.khemraj73coder.pasalkhata.data.*
 import io.github.khemraj73coder.pasalkhata.core.Money
-import io.github.khemraj73coder.pasalkhata.core.NepaliNumbers
 class MainActivity:ComponentActivity(){
  override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState);val dao=AppDatabase.get(this).dao()
   setContent{MaterialTheme{
@@ -42,7 +41,7 @@ class MainActivity:ComponentActivity(){
     Column{
      OutlinedTextField(name,{name=it},label={Text("नाम")})
      Row{TextButton(onClick={type="CUSTOMER"}){Text("ग्राहक")};TextButton(onClick={type="SUPPLIER"}){Text("आपूर्तिकर्ता")}}
-     Button(onClick={ {scope.launch{if(name.isNotBlank())dao.addParty(PartyEntity(name=name,type=type));name="";showAdd=false}} }){Text("थप्नुहोस्")}
+     Button(onClick={scope.launch { if(name.isNotBlank())dao.addParty(PartyEntity(name=name,type=type));name="";showAdd=false }){Text("थप्नुहोस्")}
     }
    },confirmButton={TextButton(onClick={showAdd=false}){Text("बन्द")}})
   }}
