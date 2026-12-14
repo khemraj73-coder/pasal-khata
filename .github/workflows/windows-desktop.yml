@@ -44,9 +44,9 @@ jobs:
           if (-not $msi) { throw "MSI output not found." }
           Start-Process msiexec.exe -ArgumentList @("/i", $msi.FullName, "/qn", "/norestart") -Wait
           Start-Sleep -Seconds 3
-          $app = Get-ChildItem "$env:ProgramFiles" -Filter "Pasal Khata.exe" -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
-          if (-not $app) { throw "Installed Pasal Khata executable not found." }
-          $process = Start-Process $app.FullName -PassThru
+          $appPath = Join-Path $env:ProgramFiles "Pasal Khata\Pasal Khata.exe"
+          if (-not (Test-Path $appPath)) { throw "Installed Pasal Khata executable not found at $appPath." }
+          $process = Start-Process $appPath -PassThru
           Start-Sleep -Seconds 8
           $process.Refresh()
           if ($process.HasExited) { throw "Pasal Khata exited during Windows launch smoke test." }
