@@ -25,6 +25,10 @@ The desktop app does not require a network connection for ledger operations. Bac
 - App Lock with PBKDF2 password verification.
 - Bikram Sambat date parsing and BS↔AD conversion using an offline year/month table. Input accepts Devanagari digits; transactions default to today's Kathmandu BS date.
 
+## App Lock and local database
+
+App Lock uses PBKDF2-HMAC-SHA256 to verify the password and blocks the application UI at startup. It does **not** encrypt the live SQLite database file; a Windows user with direct file access can still inspect it. Encrypted backups are AES-GCM protected. Full at-rest database encryption is a separate security milestone.
+
 ## Backup and recovery
 
 Use **Business Management → Backup / Lock**. Choose a backup path and a password of at least eight characters. The output is a `.pkb` encrypted backup. Restore overwrites the current local database after authentication and an integrity check. Always create a fresh backup before restoring.
