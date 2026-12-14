@@ -43,7 +43,10 @@ class MainActivity : ComponentActivity() {
                         modifier = Modifier.fillMaxWidth()
                     ) { Text("+ पार्टी थप्नुहोस्") }
 
-                    LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    LazyColumn(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
                         items(parties) { party ->
                             Card(Modifier.fillMaxWidth().clickable { selected = party }) {
                                 Column(Modifier.padding(14.dp)) {
@@ -94,6 +97,10 @@ class MainActivity : ComponentActivity() {
                             }
                         ) { Text("सुरक्षित गर्नुहोस्") }
                     }
+
+                    Text("यो व्यक्तिगत अभिलेख मात्र हो; आधिकारिक कर बिजक होइन।")
+                    Text("तपाईंको डाटा यस उपकरणमै रहन्छ।")
+                    Text("Created and maintained by Khemraj Bhattarai")
                 }
 
                 if (showAdd) {
