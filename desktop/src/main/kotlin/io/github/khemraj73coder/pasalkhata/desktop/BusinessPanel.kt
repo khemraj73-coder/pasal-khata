@@ -19,13 +19,13 @@ fun BusinessPanel(store:DesktopFeatures) {
  var qty by remember { mutableStateOf("1") };var price by remember { mutableStateOf("") }
  var customer by remember { mutableStateOf("") };var selectedProduct by remember { mutableStateOf<Long?>(null) }
  var cashAmount by remember { mutableStateOf("") };var category by remember { mutableStateOf("") };var note by remember { mutableStateOf("") }
- var bsDate by remember { mutableStateOf("") };var direction by remember { mutableStateOf("IN") }
+ var bsDate by remember { mutableStateOf(BikramSambat.devanagari(BikramSambat.today().toString())) };var direction by remember { mutableStateOf("IN") }
  var password by remember { mutableStateOf("") };var backupPath by remember { mutableStateOf(Path.of(System.getProperty("user.home"),"Desktop","pasal-khata-backup.pkb").toString()) }
  var message by remember { mutableStateOf("") }
  fun refresh(){products=store.products();cashRows=store.cashRows();summary=store.summary()}
  Column(Modifier.fillMaxSize().padding(18.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
   Text("व्यवसाय व्यवस्थापन",style=MaterialTheme.typography.headlineMedium)
-  Text("बिक्री, स्टक, नगद, प्रतिवेदन र डाटा सुरक्षा",color=MaterialTheme.colorScheme.primary)
+  Text("बिक्री, स्टक, नगद, प्रतिवेदन र डाटा सुरक्षा · वि.सं. मिति",color=MaterialTheme.colorScheme.primary)
   ScrollableTabRow(selectedTabIndex=listOf("STOCK","SALES","CASH","REPORT","SECURITY","AUDIT").indexOf(tab)) {
    listOf("STOCK" to "स्टक","SALES" to "बिक्री","CASH" to "नगद","REPORT" to "रिपोर्ट","SECURITY" to "Backup / Lock","AUDIT" to "Audit / Undo").forEach{(key,label)->Tab(selected=tab==key,onClick={tab=key},text={Text(label)})}
   }
@@ -55,7 +55,7 @@ fun BusinessPanel(store:DesktopFeatures) {
      OutlinedTextField(qty,{qty=it},label={Text("परिमाण")},modifier=Modifier.weight(1f))
      OutlinedTextField(price,{price=it},label={Text("प्रति एकाइ रु.")},modifier=Modifier.weight(1f))
     }
-    OutlinedTextField(bsDate,{bsDate=it},label={Text("वि.सं. मिति (उदाहरण: २०८३-०९-२९)")},modifier=Modifier.fillMaxWidth())
+    OutlinedTextField(bsDate,{bsDate=it},label={Text("वि.सं. मिति (YYYY-MM-DD)")},modifier=Modifier.fillMaxWidth())
     Button(onClick={runCatching{store.addSale(customer,selectedProduct?:error("सामान छान्नुहोस्"),qty.toLong(),paisa(price),bsDate);refresh();message="बिक्री सुरक्षित भयो"}.onFailure{message=it.message?:"बिक्री असफल"}}) { Text("बिक्री सुरक्षित गर्नुहोस्")}
     Text("हालको बिक्री: ${cash(summary.sales)}")
    }
@@ -65,7 +65,7 @@ fun BusinessPanel(store:DesktopFeatures) {
     OutlinedTextField(cashAmount,{cashAmount=it},label={Text("रकम रु.")},modifier=Modifier.fillMaxWidth())
     OutlinedTextField(category,{category=it},label={Text("शीर्षक / Category")},modifier=Modifier.fillMaxWidth())
     OutlinedTextField(note,{note=it},label={Text("कैफियत")},modifier=Modifier.fillMaxWidth())
-    OutlinedTextField(bsDate,{bsDate=it},label={Text("वि.सं. मिति (म्यानुअल)")},modifier=Modifier.fillMaxWidth())
+    OutlinedTextField(bsDate,{bsDate=it},label={Text("वि.सं. मिति (स्वचालित आजको मिति)")},modifier=Modifier.fillMaxWidth())
     Button(onClick={runCatching{store.addCash(direction,paisa(cashAmount),category,note,bsDate);cashAmount="";refresh();message="नगद कारोबार सुरक्षित भयो"}.onFailure{message=it.message?:"रकम जाँच गर्नुहोस्"}}) { Text("नगद कारोबार थप्नुहोस्")}
     Text("आम्दानी: ${cash(summary.cashIn)}   खर्च: ${cash(summary.cashOut)}")
     LazyColumn(Modifier.weight(1f)){items(cashRows,key={it.id}){r->ListItem(headlineContent={Text("${if(r.direction=="IN")"आम्दानी" else "खर्च"} · ${cash(r.amount)}")},supportingContent={Text("${r.category} · ${r.bsDate} · ${r.note}")})}}
