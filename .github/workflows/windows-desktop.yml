@@ -1,0 +1,28 @@
+name: Windows Desktop Installer
+on:
+  push:
+    branches: [main]
+    paths: ['desktop/**','core/**','settings.gradle.kts','build.gradle.kts','.github/workflows/windows-desktop.yml']
+  pull_request:
+    paths: ['desktop/**','core/**','settings.gradle.kts','build.gradle.kts','.github/workflows/windows-desktop.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows-msi:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - uses: gradle/actions/setup-gradle@v4
+        with: {gradle-version: '9.6.0'}
+      - run: gradle :core:test
+      - run: gradle :desktop:compileKotlin
+      - run: gradle :desktop:packageReleaseMsi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pasal-khata-windows-msi
+          path: desktop/build/compose/binaries/main-release/msi/*.msi
+          if-no-files-found: error
+          retention-days: 30
