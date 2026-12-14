@@ -31,6 +31,8 @@ jobs:
         with: {gradle-version: '9.6.0'}
       - name: Run shared core tests
         run: gradle :core:test
+      - name: Run desktop feature tests
+        run: gradle :desktop:test
       - name: Compile Windows desktop app
         run: gradle :desktop:compileKotlin
       - name: Build Windows MSI installer
