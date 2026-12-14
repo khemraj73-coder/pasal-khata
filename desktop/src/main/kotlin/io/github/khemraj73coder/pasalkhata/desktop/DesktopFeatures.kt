@@ -54,11 +54,12 @@ class DesktopFeatures(private val database:Path = Path.of(System.getProperty("us
  }
  fun addSale(customer:String,productId:Long,qty:Long,unitPrice:Long,bsDate:String):String {
   require(qty>0 && unitPrice>=0 && customer.isNotBlank())
+  val validBsDate=BikramSambat.parse(bsDate.ifBlank { BikramSambat.today().toString() }).toString()
   val total=Math.multiplyExact(qty,unitPrice);val invoice="PK-"+LocalDate.now().toString().replace("-","")+"-"+(System.currentTimeMillis()%100000).toString().padStart(5,'0')
   connect().use { c -> c.autoCommit=false;try {
    val available=c.prepareStatement("SELECT quantity FROM products WHERE id=?").use { q -> q.setLong(1,productId);q.executeQuery().use { r -> require(r.next()){"सामान भेटिएन"};r.getLong(1) } }
    require(available>=qty){"स्टक पर्याप्त छैन"}
-   val id=c.prepareStatement("INSERT INTO sales(invoice_no,customer,amount_paisa,bs_date,created) VALUES(?,?,?,?,?)",java.sql.Statement.RETURN_GENERATED_KEYS).use { q -> q.setString(1,invoice);q.setString(2,customer);q.setLong(3,total);q.setString(4,bsDate);q.setString(5,LocalDateTime.now().toString());q.executeUpdate();q.generatedKeys.use{it.next();it.getLong(1)} }
+   val id=c.prepareStatement("INSERT INTO sales(invoice_no,customer,amount_paisa,bs_date,created) VALUES(?,?,?,?,?)",java.sql.Statement.RETURN_GENERATED_KEYS).use { q -> q.setString(1,invoice);q.setString(2,customer);q.setLong(3,total);q.setString(4,validBsDate);q.setString(5,LocalDateTime.now().toString());q.executeUpdate();q.generatedKeys.use{it.next();it.getLong(1)} }
    c.prepareStatement("INSERT INTO sale_items(sale_id,product_id,quantity,unit_paisa,total_paisa) VALUES(?,?,?,?,?)").use { q -> q.setLong(1,id);q.setLong(2,productId);q.setLong(3,qty);q.setLong(4,unitPrice);q.setLong(5,total);q.executeUpdate() }
    c.prepareStatement("UPDATE products SET quantity=quantity-? WHERE id=?").use { q -> q.setLong(1,qty);q.setLong(2,productId);q.executeUpdate() }
    audit(c,"CREATE","SALE",id,"$invoice; customer=$customer; total=$total; bs=$bsDate");c.commit()
@@ -67,8 +68,9 @@ class DesktopFeatures(private val database:Path = Path.of(System.getProperty("us
  }
  fun addCash(direction:String,amount:Long,category:String,note:String,bsDate:String) {
   require(direction in listOf("IN","OUT") && amount>0 && category.isNotBlank())
+  val validBsDate=BikramSambat.parse(bsDate.ifBlank { BikramSambat.today().toString() }).toString()
   connect().use { c -> c.autoCommit=false;try {
-   val id=c.prepareStatement("INSERT INTO cashbook(direction,amount_paisa,category,note,bs_date,created) VALUES(?,?,?,?,?,?)",java.sql.Statement.RETURN_GENERATED_KEYS).use { q -> q.setString(1,direction);q.setLong(2,amount);q.setString(3,category);q.setString(4,note);q.setString(5,bsDate);q.setString(6,LocalDateTime.now().toString());q.executeUpdate();q.generatedKeys.use{it.next();it.getLong(1)} }
+   val id=c.prepareStatement("INSERT INTO cashbook(direction,amount_paisa,category,note,bs_date,created) VALUES(?,?,?,?,?,?)",java.sql.Statement.RETURN_GENERATED_KEYS).use { q -> q.setString(1,direction);q.setLong(2,amount);q.setString(3,category);q.setString(4,note);q.setString(5,validBsDate);q.setString(6,LocalDateTime.now().toString());q.executeUpdate();q.generatedKeys.use{it.next();it.getLong(1)} }
    audit(c,"CREATE","CASH",id,"$direction; amount=$amount; $category; bs=$bsDate");c.commit()
   }catch(e:Exception){c.rollback();throw e} }
  }
