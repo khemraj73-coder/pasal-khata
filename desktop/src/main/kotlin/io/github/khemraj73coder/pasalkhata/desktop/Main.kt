@@ -38,7 +38,7 @@ private fun cash(p:Long):String { val n=kotlin.math.abs(p);val whole=java.text.D
 private fun paisa(s:String):Long { val x=s.trim().replace(",","").split(".");require(x.size<=2);val ru=x[0].ifBlank{"0"}.toLong();val pa=if(x.size==2)x[1].padEnd(2,'0').take(2).toLong() else 0;return Math.addExact(Math.multiplyExact(ru,100),pa) }
 
 fun main()=application {
- val store=remember{Store()};var list by remember{mutableStateOf(store.parties())};var chosen by remember{mutableStateOf<Party?>(null)}
+ val store=remember{Store()};val features=remember{DesktopFeatures()};var showBusiness by remember{mutableStateOf(false)};var unlocked by remember{mutableStateOf(!features.hasAppPassword())};var loginPassword by remember{mutableStateOf("")};var list by remember{mutableStateOf(store.parties())};var chosen by remember{mutableStateOf<Party?>(null)}
  var name by remember{mutableStateOf("")};var phone by remember{mutableStateOf("")};var kind by remember{mutableStateOf("CUSTOMER")}
  var amount by remember{mutableStateOf("")};var note by remember{mutableStateOf("")};var txType by remember{mutableStateOf("GAVE")};var msg by remember{mutableStateOf("")};var revision by remember{mutableIntStateOf(0)}
  fun refresh(){list=store.parties();chosen=chosen?.let{old->list.find{it.id==old.id}};revision++}
@@ -57,7 +57,7 @@ fun main()=application {
     }
     VerticalDivider()
     Column(Modifier.weight(1f).fillMaxHeight()) {
-     Text("खाता विवरण",style=MaterialTheme.typography.headlineSmall)
+     Row(horizontalArrangement=Arrangement.spacedBy(8.dp),verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) { Text("खाता विवरण",style=MaterialTheme.typography.headlineSmall);Spacer(Modifier.weight(1f));Button(onClick={showBusiness=true}){Text("व्यवसाय व्यवस्थापन")};OutlinedButton(onClick={unlocked=false;showBusiness=false}){Text("Lock")} }
      if(chosen==null) { Spacer(Modifier.height(20.dp));Text("खाता छान्नुहोस् वा नयाँ खाता थप्नुहोस्।");Text("तपाईंको डाटा यस कम्प्युटरमै सुरक्षित रहन्छ।") }
      else {
       Text(chosen!!.name,style=MaterialTheme.typography.titleLarge);Text("बाँकी: "+cash(chosen!!.balance),style=MaterialTheme.typography.titleMedium)
