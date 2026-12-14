@@ -5,6 +5,7 @@ dependencies {
  implementation(compose.material3)
  implementation("org.xerial:sqlite-jdbc:3.50.3.0")
  implementation("org.apache.pdfbox:pdfbox:3.0.5")
+ testImplementation(kotlin("test"))
 }
 compose.desktop {
  application {
