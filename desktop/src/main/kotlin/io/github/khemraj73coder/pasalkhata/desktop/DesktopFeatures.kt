@@ -82,7 +82,7 @@ class DesktopFeatures(private val database:Path = Path.of(System.getProperty("us
  fun auditRows():List<String> = connect().use { c -> c.createStatement().use{s->s.executeQuery("SELECT created||' · '||action||' · '||entity||' #'||entity_id||' · '||detail FROM audit_log ORDER BY id DESC LIMIT 100").use{r->buildList{while(r.next())add(r.getString(1))}}} }
  fun undoLast():String {
   connect().use { c -> c.autoCommit=false;try {
-   val row=c.createStatement().use{s->s.executeQuery("SELECT id,entity,entity_id FROM audit_log WHERE undone=0 ORDER BY id DESC LIMIT 1").use{r->if(r.next()) Triple(r.getLong(1),r.getString(2),r.getLong(3)) else null}} ?: error("Undo गर्न कारोबार छैन")
+   val row=c.createStatement().use{s->s.executeQuery("SELECT id,entity,entity_id FROM audit_log WHERE undone=0 AND action='CREATE' AND entity IN ('SALE','CASH') ORDER BY id DESC LIMIT 1").use{r->if(r.next()) Triple(r.getLong(1),r.getString(2),r.getLong(3)) else null}} ?: error("Undo गर्न कारोबार छैन")
    when(row.second) {
     "CASH" -> c.prepareStatement("UPDATE cashbook SET voided=1 WHERE id=?").use{it.setLong(1,row.third);it.executeUpdate()}
     "SALE" -> {
