@@ -65,7 +65,7 @@ fun main()=application {
     }
     VerticalDivider()
     Column(Modifier.weight(1f).fillMaxHeight()) {
-     Row(horizontalArrangement=Arrangement.spacedBy(8.dp),verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) { Text("खाता विवरण",style=MaterialTheme.typography.headlineSmall);Spacer(Modifier.weight(1f));Button(onClick={showBusiness=true}){Text("व्यवसाय व्यवस्थापन")};OutlinedButton(onClick={unlocked=false;showBusiness=false}){Text("Lock")} }
+     Row(horizontalArrangement=Arrangement.spacedBy(8.dp),verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) { Text("खाता विवरण",style=MaterialTheme.typography.headlineSmall);Spacer(Modifier.weight(1f));Button(onClick={showBusiness=true}){Text("व्यवसाय व्यवस्थापन")};OutlinedButton(onClick={if(features.hasAppPassword()){unlocked=false;showBusiness=false}else msg="पहिले App Lock पासवर्ड सेट गर्नुहोस्"}){Text("Lock")} }
      if(chosen==null) { Spacer(Modifier.height(20.dp));Text("खाता छान्नुहोस् वा नयाँ खाता थप्नुहोस्।");Text("तपाईंको डाटा यस कम्प्युटरमै सुरक्षित रहन्छ।") }
      else {
       Text(chosen!!.name,style=MaterialTheme.typography.titleLarge);Text("बाँकी: "+cash(chosen!!.balance),style=MaterialTheme.typography.titleMedium)
