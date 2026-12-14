@@ -39,7 +39,7 @@ fun BusinessPanel(store:DesktopFeatures) {
     Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
      OutlinedTextField(qty,{qty=it},label={Text("प्रारम्भिक Qty")},modifier=Modifier.weight(1f))
      OutlinedTextField(price,{price=it},label={Text("प्रति एकाइ रु.")},modifier=Modifier.weight(1f))
-     Button(onClick={runCatching{store.addProduct(name,sku,qty.toLong(),paisa(price));name="";sku="";refresh();message="सामान थपियो"}.onFailure{message=it.message?:"जाँच गर्नुहोस्"}){Text("थप्नुहोस्")}
+     Button(onClick={runCatching{store.addProduct(name,sku,qty.toLong(),paisa(price));name="";sku="";refresh();message="सामान थपियो"}.onFailure{message=it.message?:"जाँच गर्नुहोस्"}}) { Text("थप्नुहोस्")}
     }
     LazyColumn(Modifier.weight(1f)){items(products,key={it.id}){p->ListItem(headlineContent={Text(p.name)},supportingContent={Text("SKU: ${p.sku} · स्टक: ${p.quantity} · मूल्य: ${cash(p.pricePaisa)}")})}}
    }
@@ -56,7 +56,7 @@ fun BusinessPanel(store:DesktopFeatures) {
      OutlinedTextField(price,{price=it},label={Text("प्रति एकाइ रु.")},modifier=Modifier.weight(1f))
     }
     OutlinedTextField(bsDate,{bsDate=it},label={Text("वि.सं. मिति (उदाहरण: २०८३-०९-२९)")},modifier=Modifier.fillMaxWidth())
-    Button(onClick={runCatching{store.addSale(customer,selectedProduct?:error("सामान छान्नुहोस्"),qty.toLong(),paisa(price),bsDate);refresh();message="बिक्री सुरक्षित भयो"}.onFailure{message=it.message?:"बिक्री असफल"}){Text("बिक्री सुरक्षित गर्नुहोस्")}
+    Button(onClick={runCatching{store.addSale(customer,selectedProduct?:error("सामान छान्नुहोस्"),qty.toLong(),paisa(price),bsDate);refresh();message="बिक्री सुरक्षित भयो"}.onFailure{message=it.message?:"बिक्री असफल"}}) { Text("बिक्री सुरक्षित गर्नुहोस्")}
     Text("हालको बिक्री: ${cash(summary.sales)}")
    }
    "CASH" -> {
@@ -66,31 +66,31 @@ fun BusinessPanel(store:DesktopFeatures) {
     OutlinedTextField(category,{category=it},label={Text("शीर्षक / Category")},modifier=Modifier.fillMaxWidth())
     OutlinedTextField(note,{note=it},label={Text("कैफियत")},modifier=Modifier.fillMaxWidth())
     OutlinedTextField(bsDate,{bsDate=it},label={Text("वि.सं. मिति (म्यानुअल)")},modifier=Modifier.fillMaxWidth())
-    Button(onClick={runCatching{store.addCash(direction,paisa(cashAmount),category,note,bsDate);cashAmount="";refresh();message="नगद कारोबार सुरक्षित भयो"}.onFailure{message=it.message?:"रकम जाँच गर्नुहोस्"}){Text("नगद कारोबार थप्नुहोस्")}
+    Button(onClick={runCatching{store.addCash(direction,paisa(cashAmount),category,note,bsDate);cashAmount="";refresh();message="नगद कारोबार सुरक्षित भयो"}.onFailure{message=it.message?:"रकम जाँच गर्नुहोस्"}}) { Text("नगद कारोबार थप्नुहोस्")}
     Text("आम्दानी: ${cash(summary.cashIn)}   खर्च: ${cash(summary.cashOut)}")
     LazyColumn(Modifier.weight(1f)){items(cashRows,key={it.id}){r->ListItem(headlineContent={Text("${if(r.direction=="IN")"आम्दानी" else "खर्च"} · ${cash(r.amount)}")},supportingContent={Text("${r.category} · ${r.bsDate} · ${r.note}")})}}
    }
    "REPORT" -> {
     Text("व्यवसाय रिपोर्ट",style=MaterialTheme.typography.titleLarge)
     listOf("कुल बिक्री" to cash(summary.sales),"नगद आम्दानी" to cash(summary.cashIn),"नगद खर्च" to cash(summary.cashOut),"स्टकको मूल्य" to cash(summary.stockValue),"सामानका प्रकार" to summary.stockItems.toString()).forEach{(k,v)->ListItem(headlineContent={Text(k)},trailingContent={Text(v)})}
-    Button(onClick={runCatching{store.exportReportCsv(Path.of(System.getProperty("user.home"),"Desktop","pasal-khata-report.csv"));message="रिपोर्ट CSV export भयो"}.onFailure{message=it.message?:"Export असफल"}){Text("CSV रिपोर्ट Export")}
-    Button(onClick={runCatching{store.exportSalesPdf(Path.of(System.getProperty("user.home"),"Desktop","pasal-khata-invoice.pdf"));message="पछिल्लो बिक्रीको PDF invoice Desktop मा बन्यो"}.onFailure{message=it.message?:"PDF export असफल"}){Text("पछिल्लो बिक्रीको PDF बिल")}
+    Button(onClick={runCatching{store.exportReportCsv(Path.of(System.getProperty("user.home"),"Desktop","pasal-khata-report.csv"));message="रिपोर्ट CSV export भयो"}.onFailure{message=it.message?:"Export असफल"}}) { Text("CSV रिपोर्ट Export")}
+    Button(onClick={runCatching{store.exportSalesPdf(Path.of(System.getProperty("user.home"),"Desktop","pasal-khata-invoice.pdf"));message="पछिल्लो बिक्रीको PDF invoice Desktop मा बन्यो"}.onFailure{message=it.message?:"PDF export असफल"}}) { Text("पछिल्लो बिक्रीको PDF बिल")}
     Text("PDF मा Windows को Nirmala UI font उपलब्ध भए नेपाली अक्षर देखिन्छन्।")
    }
    "SECURITY" -> {
     Text("Backup / Restore र App Lock",style=MaterialTheme.typography.titleLarge)
     OutlinedTextField(password,{password=it},label={Text("पासवर्ड (कम्तीमा ८ अक्षर)")},modifier=Modifier.fillMaxWidth())
-    Button(onClick={runCatching{store.setAppPassword(password);message="App Lock पासवर्ड सेट भयो"}.onFailure{message=it.message?:"पासवर्ड सेट भएन"}){Text("App Lock पासवर्ड सेट / परिवर्तन")}
+    Button(onClick={runCatching{store.setAppPassword(password);message="App Lock पासवर्ड सेट भयो"}.onFailure{message=it.message?:"पासवर्ड सेट भएन"}}) { Text("App Lock पासवर्ड सेट / परिवर्तन")}
     OutlinedTextField(backupPath,{backupPath=it},label={Text("Backup फाइल Path")},modifier=Modifier.fillMaxWidth())
     Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
-     Button(onClick={runCatching{store.backupEncrypted(Path.of(backupPath),password);message="Encrypted backup सुरक्षित भयो"}.onFailure{message=it.message?:"Backup असफल"}){Text("Encrypted Backup")}
-     OutlinedButton(onClick={runCatching{store.restoreEncrypted(Path.of(backupPath),password);refresh();message="Backup Restore भयो"}.onFailure{message=it.message?:"Restore असफल"}){Text("Restore")}
+     Button(onClick={runCatching{store.backupEncrypted(Path.of(backupPath),password);message="Encrypted backup सुरक्षित भयो"}.onFailure{message=it.message?:"Backup असफल"}}) { Text("Encrypted Backup")}
+     OutlinedButton(onClick={runCatching{store.restoreEncrypted(Path.of(backupPath),password);refresh();message="Backup Restore भयो"}.onFailure{message=it.message?:"Restore असफल"}}) { Text("Restore")}
     }
     Text("Backup AES-GCM encryption र PBKDF2 पासवर्डबाट सुरक्षित हुन्छ। Restore गर्दा हालको डाटाबेस प्रतिस्थापन हुन्छ।")
    }
    "AUDIT" -> {
     Text("Audit Log / Undo",style=MaterialTheme.typography.titleLarge)
-    Button(onClick={runCatching{message=store.undoLast();refresh()}.onFailure{message=it.message?:"Undo असफल"}){Text("पछिल्लो बिक्री / नगद कारोबार Undo")}
+    Button(onClick={runCatching{message=store.undoLast();refresh()}.onFailure{message=it.message?:"Undo असफल"}}) { Text("पछिल्लो बिक्री / नगद कारोबार Undo")}
     LazyColumn(Modifier.weight(1f)){items(store.auditRows()){Text(it,modifier=Modifier.padding(vertical=5.dp));HorizontalDivider()}}
    }
   }
