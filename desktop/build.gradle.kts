@@ -3,7 +3,8 @@ kotlin { jvmToolchain(17) }
 dependencies {
  implementation(compose.desktop.currentOs)
  implementation(compose.material3)
- implementation("org.xerial:sqlite-jdbc:3.50.3.0")\n implementation("org.apache.pdfbox:pdfbox:3.0.5")
+ implementation("org.xerial:sqlite-jdbc:3.50.3.0")
+ implementation("org.apache.pdfbox:pdfbox:3.0.5")
 }
 compose.desktop {
  application {
