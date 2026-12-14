@@ -175,6 +175,17 @@ object BikramSambat {
   }
   error("Gregorian date supported BS table range भन्दा बाहिर छ")
  }
+ fun parse(value:String):BsDate {
+  val latin=value.map { ch ->
+   val i="०१२३४५६७८९".indexOf(ch)
+   if(i>=0) ('0'.code+i).toChar() else ch
+  }.joinToString("")
+  val p=latin.split("-")
+  require(p.size==3) { "वि.सं. मिति YYYY-MM-DD ढाँचामा लेख्नुहोस्" }
+  val d=BsDate(p[0].toInt(),p[1].toInt(),p[2].toInt())
+  toGregorian(d)
+  return d
+ }
  fun today():BsDate=fromGregorian(LocalDate.now(java.time.ZoneId.of("Asia/Kathmandu")))
  fun devanagari(value:String):String {
   val digits="०१२३४५६७८९"
