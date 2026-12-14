@@ -45,7 +45,9 @@ jobs:
           $msi = Get-ChildItem "desktop/build/compose/binaries/main/msi/*.msi" | Select-Object -First 1
           if (-not $msi) { throw "MSI output not found." }
           $installLog = Join-Path $env:RUNNER_TEMP "pasal-khata-install.log"
-          $install = Start-Process msiexec.exe -ArgumentList @("/i", $msi.FullName, "/qn", "/norestart", "/L*v", $installLog) -PassThru
+          $installArgs = "/i `"$($msi.FullName)`" /qn /norestart /L*v `"$installLog`""
+          Write-Host "Installing MSI: $($msi.FullName)"
+          $install = Start-Process msiexec.exe -ArgumentList $installArgs -PassThru
           if (-not $install.WaitForExit(720000)) {
             Stop-Process -Id $install.Id -Force -ErrorAction SilentlyContinue
             Write-Host "MSI installation log (last 160 lines):"
@@ -64,7 +66,8 @@ jobs:
           if ($process.HasExited) { throw "Pasal Khata exited during Windows launch smoke test." }
           Stop-Process -Id $process.Id -Force
           $uninstallLog = Join-Path $env:RUNNER_TEMP "pasal-khata-uninstall.log"
-          $uninstall = Start-Process msiexec.exe -ArgumentList @("/x", $msi.FullName, "/qn", "/norestart", "/L*v", $uninstallLog) -PassThru
+          $uninstallArgs = "/x `"$($msi.FullName)`" /qn /norestart /L*v `"$uninstallLog`""
+          $uninstall = Start-Process msiexec.exe -ArgumentList $uninstallArgs -PassThru
           if (-not $uninstall.WaitForExit(300000)) {
             Stop-Process -Id $uninstall.Id -Force -ErrorAction SilentlyContinue
             Get-Content $uninstallLog -Tail 80 -ErrorAction SilentlyContinue
