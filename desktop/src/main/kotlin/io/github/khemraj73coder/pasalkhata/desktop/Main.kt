@@ -44,6 +44,14 @@ fun main()=application {
  fun refresh(){list=store.parties();chosen=chosen?.let{old->list.find{it.id==old.id}};revision++}
  Window(onCloseRequest=::exitApplication,title="पसल खाता · Pasal Khata") {
   MaterialTheme {
+   if(!unlocked) {
+    Column(Modifier.fillMaxSize().padding(32.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
+     Text("पसल खाता लक गरिएको छ",style=MaterialTheme.typography.headlineMedium)
+     OutlinedTextField(loginPassword,{loginPassword=it},label={Text("App Lock पासवर्ड")},singleLine=true)
+     Button(onClick={if(features.verifyAppPassword(loginPassword)){unlocked=true;loginPassword="";msg=""}else msg="पासवर्ड मिलेन"}) { Text("Unlock") }
+     if(msg.isNotBlank()) Text(msg,color=MaterialTheme.colorScheme.error)
+    }
+   } else {
    Row(Modifier.fillMaxSize().padding(18.dp),horizontalArrangement=Arrangement.spacedBy(18.dp)) {
     Column(Modifier.width(310.dp).fillMaxHeight()) {
      Text("पसल खाता",style=MaterialTheme.typography.headlineMedium);Text("अफलाइन पसल व्यवस्थापन")
@@ -74,6 +82,8 @@ fun main()=application {
      Text("स्थानीय डाटाबेस: %APPDATA%\\PasalKhata\\pasal-khata.db",style=MaterialTheme.typography.labelSmall)
     }
    }
+   }
   }
  }
+ if(showBusiness) Window(onCloseRequest={showBusiness=false},title="Pasal Khata · Business Management") { MaterialTheme { BusinessPanel(features) } }
 }
