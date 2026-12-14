@@ -6,7 +6,11 @@ Offline-first Nepali shop ledger. Amounts are integer paisa; party records stay 
 
 ## Windows desktop edition
 
-A Windows desktop module is now included. It is designed for Windows 10/11 and builds a native `.msi` installer with a Start Menu entry and desktop shortcut. The desktop edition stores its SQLite database locally at `%APPDATA%\\PasalKhata\\pasal-khata.db`; it does not need an account or internet connection. It currently supports customer/supplier accounts, basic debit/credit and purchase/payment entries, balances, recent transaction history and CSV export. The Windows installer is built by the `Windows Desktop Installer` GitHub Actions workflow and is not considered verified until that workflow succeeds and the MSI is tested on a Windows machine.
+A native Windows 10/11 Compose Desktop app is being built as an MSI installer. The desktop module now includes customer/supplier ledgers, inventory, single-item sales, cashbook, summary/CSV reports, encrypted AES-GCM backup/restore, PBKDF2 App Lock, audit log with sale/cashbook Undo, and offline BS↔AD date conversion. Basic PDF invoice export is included but still needs layout and Devanagari rendering QA.
+
+The SQLite database is stored at `%APPDATA%\PasalKhata\pasal-khata.db`. No account or internet connection is required for local operations. See [Windows build, install, backup and release guide](docs/WINDOWS_DESKTOP.md).
+
+The Windows workflow runs JVM and desktop tests, compiles the app, builds an MSI, and performs an install/launch smoke test on a Windows runner. An unsigned MSI is not a trusted public release. A signed GitHub release requires a publisher-owned Authenticode certificate configured as the repository Actions secrets described in the guide.
 
 ## Current status
 
