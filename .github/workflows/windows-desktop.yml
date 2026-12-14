@@ -35,6 +35,21 @@ jobs:
         run: gradle :desktop:compileKotlin
       - name: Build Windows MSI installer
         run: gradle :desktop:packageReleaseMsi
+      - name: Install and launch MSI smoke test
+        shell: pwsh
+        run: |
+          $msi = Get-ChildItem "desktop/build/compose/binaries/main-release/msi/*.msi" | Select-Object -First 1
+          if (-not $msi) { throw "MSI output not found." }
+          Start-Process msiexec.exe -ArgumentList @("/i", $msi.FullName, "/qn", "/norestart") -Wait
+          Start-Sleep -Seconds 3
+          $app = Get-ChildItem "$env:ProgramFiles" -Filter "Pasal Khata.exe" -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $app) { throw "Installed Pasal Khata executable not found." }
+          $process = Start-Process $app.FullName -PassThru
+          Start-Sleep -Seconds 8
+          $process.Refresh()
+          if ($process.HasExited) { throw "Pasal Khata exited during Windows launch smoke test." }
+          Stop-Process -Id $process.Id -Force
+          Start-Process msiexec.exe -ArgumentList @("/x", $msi.FullName, "/qn", "/norestart") -Wait
       - name: Sign MSI with trusted certificate
         id: signing
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish_release }}
