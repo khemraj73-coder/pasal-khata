@@ -66,10 +66,10 @@ fun main()=application {
       Row { choices.forEach{(v,l)->FilterChip(txType==v,{txType=v},label={Text(l)});Spacer(Modifier.width(8.dp))} }
       OutlinedTextField(amount,{amount=it},label={Text("रकम (रु.)")},singleLine=true)
       OutlinedTextField(note,{note=it},label={Text("कैफियत")},singleLine=true,modifier=Modifier.fillMaxWidth())
-      Button(onClick={runCatching{store.addTx(chosen!!.id,paisa(amount),txType,note);amount="";note="";refresh();msg="कारोबार सुरक्षित भयो"}.onFailure{msg=it.message?:"रकम जाँच गर्नुहोस्"})}) { Text("सुरक्षित गर्नुहोस्") }
+      Button(onClick={runCatching { store.addTx(chosen!!.id,paisa(amount),txType,note);amount="";note="";refresh();msg="कारोबार सुरक्षित भयो" }.onFailure { msg=it.message?:"रकम जाँच गर्नुहोस्" }}) { Text("सुरक्षित गर्नुहोस्") }
       key(revision) { LazyColumn(Modifier.weight(1f)) { items(store.tx(chosen!!.id)){t->ListItem(headlineContent={Text("${t.type} · ${cash(t.paisa)}")},supportingContent={Text(listOf(t.note,t.date.replace('T',' ')).filter{it.isNotBlank()}.joinToString(" · "))});HorizontalDivider()} } }
      }
-     Spacer(Modifier.weight(1f));Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){OutlinedButton(onClick={refresh()}){Text("Refresh")};OutlinedButton(onClick={runCatching{store.export();msg="Desktop मा CSV export भयो"}.onFailure{msg=it.message?:"Export असफल"}) { Text("CSV Export") }} }
+     Spacer(Modifier.weight(1f));Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){OutlinedButton(onClick={refresh()}){Text("Refresh")};OutlinedButton(onClick={runCatching { store.export();msg="Desktop मा CSV export भयो" }.onFailure { msg=it.message?:"Export असफल" }}) { Text("CSV Export") }} }
      if(msg.isNotBlank())Text(msg,color=MaterialTheme.colorScheme.primary)
      Text("स्थानीय डाटाबेस: %APPDATA%\\PasalKhata\\pasal-khata.db",style=MaterialTheme.typography.labelSmall)
     }
