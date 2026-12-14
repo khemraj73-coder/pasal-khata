@@ -42,7 +42,12 @@ jobs:
         run: |
           $msi = Get-ChildItem "desktop/build/compose/binaries/main/msi/*.msi" | Select-Object -First 1
           if (-not $msi) { throw "MSI output not found." }
-          Start-Process msiexec.exe -ArgumentList @("/i", $msi.FullName, "/qn", "/norestart") -Wait
+          $install = Start-Process msiexec.exe -ArgumentList @("/i", $msi.FullName, "/qn", "/norestart") -PassThru
+          if (-not $install.WaitForExit(180000)) {
+            Stop-Process -Id $install.Id -Force -ErrorAction SilentlyContinue
+            throw "MSI installation exceeded the 3-minute smoke-test limit."
+          }
+          if ($install.ExitCode -notin @(0, 3010)) { throw "MSI installation failed with exit code $($install.ExitCode)." }
           Start-Sleep -Seconds 3
           $appPath = Join-Path $env:ProgramFiles "Pasal Khata\Pasal Khata.exe"
           if (-not (Test-Path $appPath)) { throw "Installed Pasal Khata executable not found at $appPath." }
@@ -51,7 +56,12 @@ jobs:
           $process.Refresh()
           if ($process.HasExited) { throw "Pasal Khata exited during Windows launch smoke test." }
           Stop-Process -Id $process.Id -Force
-          Start-Process msiexec.exe -ArgumentList @("/x", $msi.FullName, "/qn", "/norestart") -Wait
+          $uninstall = Start-Process msiexec.exe -ArgumentList @("/x", $msi.FullName, "/qn", "/norestart") -PassThru
+          if (-not $uninstall.WaitForExit(180000)) {
+            Stop-Process -Id $uninstall.Id -Force -ErrorAction SilentlyContinue
+            throw "MSI uninstall exceeded the 3-minute smoke-test limit."
+          }
+          if ($uninstall.ExitCode -notin @(0, 3010)) { throw "MSI uninstall failed with exit code $($uninstall.ExitCode)." }
       - name: Sign MSI with trusted certificate
         id: signing
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish_release }}
