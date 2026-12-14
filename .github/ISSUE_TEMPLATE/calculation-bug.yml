@@ -1,0 +1,6 @@
+name: Calculation bug
+body:
+ - type: textarea
+   id: case
+   attributes: {label: Synthetic calculation example}
+   validations: {required: true}

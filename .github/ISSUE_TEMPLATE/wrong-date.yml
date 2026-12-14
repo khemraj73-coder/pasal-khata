@@ -1,0 +1,6 @@
+name: Wrong BS date
+body:
+ - type: input
+   id: date
+   attributes: {label: Date and source}
+   validations: {required: true}
