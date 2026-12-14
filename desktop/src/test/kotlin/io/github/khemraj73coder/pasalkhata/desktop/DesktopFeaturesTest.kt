@@ -13,21 +13,21 @@ class DesktopFeaturesTest {
   val store=DesktopFeatures(db)
   store.addProduct("चामल","RICE",10,12500)
   val product=store.products().single()
-  assertEquals(10,product.quantity)
+  assertEquals(10L,product.quantity)
   store.addSale("राम",product.id,3,12500,"2083-09-29")
-  assertEquals(7,store.products().single().quantity)
-  assertEquals(37500,store.summary().sales)
+  assertEquals(7L,store.products().single().quantity)
+  assertEquals(37500L,store.summary().sales)
   store.undoLast()
-  assertEquals(10,store.products().single().quantity)
-  assertEquals(0,store.summary().sales)
+  assertEquals(10L,store.products().single().quantity)
+  assertEquals(0L,store.summary().sales)
  }
  @Test fun cashbookAndUndo() {
   val dir=Files.createTempDirectory("pasal-cash-test")
   val store=DesktopFeatures(dir.resolve("ledger.db"))
   store.addCash("IN",25000,"पूँजी","opening","2083-09-29")
-  assertEquals(25000,store.summary().cashIn)
+  assertEquals(25000L,store.summary().cashIn)
   store.undoLast()
-  assertEquals(0,store.summary().cashIn)
+  assertEquals(0L,store.summary().cashIn)
  }
  @Test fun passwordAndEncryptedBackupRoundTrip() {
   val dir=Files.createTempDirectory("pasal-backup-test")
