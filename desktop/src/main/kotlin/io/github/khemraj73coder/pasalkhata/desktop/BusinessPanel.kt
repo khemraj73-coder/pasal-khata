@@ -5,6 +5,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import java.nio.file.Path
@@ -12,9 +15,12 @@ import java.nio.file.Path
 @Composable
 fun BusinessPanel(store:DesktopFeatures) {
  var tab by remember { mutableStateOf("STOCK") }
- var products by remember { mutableStateOf(store.products()) }
- var cashRows by remember { mutableStateOf(store.cashRows()) }
- var summary by remember { mutableStateOf(store.summary()) }
+ val scope= rememberCoroutineScope()
+ var products by remember { mutableStateOf(emptyList<ProductRow>()) }
+ var cashRows by remember { mutableStateOf(emptyList<CashRow>()) }
+ var auditRows by remember { mutableStateOf(emptyList<String>()) }
+ var summary by remember { mutableStateOf(BusinessSummary(0,0,0,0,0)) }
+ var loading by remember { mutableStateOf(true) }
  var name by remember { mutableStateOf("") };var sku by remember { mutableStateOf("") }
  var qty by remember { mutableStateOf("1") };var price by remember { mutableStateOf("") }
  var customer by remember { mutableStateOf("") };var selectedProduct by remember { mutableStateOf<Long?>(null) }
@@ -22,9 +28,22 @@ fun BusinessPanel(store:DesktopFeatures) {
  var bsDate by remember { mutableStateOf(BikramSambat.devanagari(BikramSambat.today().toString())) };var direction by remember { mutableStateOf("IN") }
  var password by remember { mutableStateOf("") };var backupPath by remember { mutableStateOf(Path.of(System.getProperty("user.home"),"Desktop","pasal-khata-backup.pkb").toString()) }
  var message by remember { mutableStateOf("") }
- fun refresh(){products=store.products();cashRows=store.cashRows();summary=store.summary()}
+ fun refresh(){
+  scope.launch {
+   loading=true
+   runCatching { withContext(Dispatchers.IO) {
+    val snapshot=Triple(store.products(),store.cashRows(),store.summary())
+    snapshot to store.auditRows()
+   } }.onSuccess { (snapshot,logs)->
+    products=snapshot.first;cashRows=snapshot.second;summary=snapshot.third;auditRows=logs
+   }.onFailure { message=it.message?: "डाटा लोड भएन" }
+   loading=false
+  }
+ }
+ LaunchedEffect(store) { refresh() }
  Column(Modifier.fillMaxSize().padding(18.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
   Text("व्यवसाय व्यवस्थापन",style=MaterialTheme.typography.headlineMedium)
+  if(loading) LinearProgressIndicator(Modifier.fillMaxWidth())
   Text("बिक्री, स्टक, नगद, प्रतिवेदन र डाटा सुरक्षा · वि.सं. मिति",color=MaterialTheme.colorScheme.primary)
   ScrollableTabRow(selectedTabIndex=listOf("STOCK","SALES","CASH","REPORT","SECURITY","AUDIT").indexOf(tab)) {
    listOf("STOCK" to "स्टक","SALES" to "बिक्री","CASH" to "नगद","REPORT" to "रिपोर्ट","SECURITY" to "Backup / Lock","AUDIT" to "Audit / Undo").forEach{(key,label)->Tab(selected=tab==key,onClick={tab=key},text={Text(label)})}
@@ -91,7 +110,7 @@ fun BusinessPanel(store:DesktopFeatures) {
    "AUDIT" -> {
     Text("Audit Log / Undo",style=MaterialTheme.typography.titleLarge)
     Button(onClick={runCatching{message=store.undoLast();refresh()}.onFailure{message=it.message?:"Undo असफल"}}) { Text("पछिल्लो बिक्री / नगद कारोबार Undo")}
-    LazyColumn(Modifier.weight(1f)){items(store.auditRows()){Text(it,modifier=Modifier.padding(vertical=5.dp));HorizontalDivider()}}
+    LazyColumn(Modifier.weight(1f)){items(auditRows){Text(it,modifier=Modifier.padding(vertical=5.dp));HorizontalDivider()}}
    }
   }
   if(message.isNotBlank())Text(message,color=MaterialTheme.colorScheme.primary)
