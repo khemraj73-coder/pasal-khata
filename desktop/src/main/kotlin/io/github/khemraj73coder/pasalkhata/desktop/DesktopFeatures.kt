@@ -38,9 +38,17 @@ class DesktopFeatures(private val database:Path = Path.of(System.getProperty("us
    s.executeUpdate("CREATE TABLE IF NOT EXISTS cashbook(id INTEGER PRIMARY KEY AUTOINCREMENT,direction TEXT NOT NULL CHECK(direction IN ('IN','OUT')),amount_paisa INTEGER NOT NULL CHECK(amount_paisa>0),category TEXT NOT NULL,note TEXT NOT NULL DEFAULT '',bs_date TEXT NOT NULL DEFAULT '',created TEXT NOT NULL,voided INTEGER NOT NULL DEFAULT 0)")
    s.executeUpdate("CREATE TABLE IF NOT EXISTS audit_log(id INTEGER PRIMARY KEY AUTOINCREMENT,action TEXT NOT NULL,entity TEXT NOT NULL,entity_id INTEGER NOT NULL,detail TEXT NOT NULL,created TEXT NOT NULL,undone INTEGER NOT NULL DEFAULT 0)")
    s.executeUpdate("CREATE TABLE IF NOT EXISTS app_config(key TEXT PRIMARY KEY,value TEXT NOT NULL)")
+   // Match the desktop's bounded list and summary queries without changing stored data.
+   s.executeUpdate("CREATE INDEX IF NOT EXISTS idx_products_name ON products(name)")
+   s.executeUpdate("CREATE INDEX IF NOT EXISTS idx_cashbook_active_recent ON cashbook(voided,id DESC)")
+   s.executeUpdate("CREATE INDEX IF NOT EXISTS idx_sales_active_recent ON sales(voided,id DESC)")
+   s.executeUpdate("CREATE INDEX IF NOT EXISTS idx_audit_recent ON audit_log(id DESC)")
   } }
  }
- private fun connect()=DriverManager.getConnection("jdbc:sqlite:$database")
+ private fun connect()=DriverManager.getConnection("jdbc:sqlite:$database").also { connection ->
+  connection.createStatement().use { it.execute("PRAGMA busy_timeout=5000") }
+  connection.createStatement().use { it.execute("PRAGMA foreign_keys=ON") }
+ }
  private fun audit(c:java.sql.Connection,action:String,entity:String,id:Long,detail:String) {
   c.prepareStatement("INSERT INTO audit_log(action,entity,entity_id,detail,created) VALUES(?,?,?,?,?)").use { q -> q.setString(1,action);q.setString(2,entity);q.setLong(3,id);q.setString(4,detail);q.setString(5,LocalDateTime.now().toString());q.executeUpdate() }
  }
