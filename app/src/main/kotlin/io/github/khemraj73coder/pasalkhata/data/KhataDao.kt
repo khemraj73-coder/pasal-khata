@@ -13,4 +13,8 @@ import kotlinx.coroutines.flow.Flow
  @Query("SELECT COALESCE(SUM(CASE WHEN kind IN ('CREDIT_GIVEN','CREDIT_RECEIVED') THEN amountPaisa ELSE -amountPaisa END),0) FROM entries WHERE partyId=:partyId AND deletedAt IS NULL") suspend fun balance(partyId:Long):Long
  @Query("DELETE FROM entries") suspend fun deleteAllEntries()
  @Query("DELETE FROM parties") suspend fun deleteAllParties()
+ @Query("SELECT * FROM parties ORDER BY id") suspend fun allParties():List<PartyEntity>
+ @Query("SELECT * FROM entries ORDER BY id") suspend fun allEntries():List<EntryEntity>
+ @Insert suspend fun addParties(p:List<PartyEntity>)
+ @Insert suspend fun addEntries(e:List<EntryEntity>)
 }

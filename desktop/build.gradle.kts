@@ -13,7 +13,7 @@ compose.desktop {
   nativeDistributions {
    targetFormats(org.jetbrains.compose.desktop.application.dsl.TargetFormat.Msi)
    packageName = "Pasal Khata"
-   packageVersion = "0.2.0"
+   packageVersion = "0.3.0"
    vendor = "Khemraj Bhattarai"
    description = "Offline Nepali shop ledger"
    windows { menuGroup = "Pasal Khata"; shortcut = true; dirChooser = true }

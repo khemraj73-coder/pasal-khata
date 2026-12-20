@@ -31,6 +31,7 @@ class MainActivity : ComponentActivity() {
                 var type by remember { mutableStateOf("CUSTOMER") }
                 var kind by remember { mutableStateOf("CREDIT_GIVEN") }
                 val scope = rememberCoroutineScope()
+                LaunchedEffect(parties) { selected = selected?.takeIf { s -> parties.any { it.id == s.id } } }
 
                 Column(
                     modifier = Modifier.fillMaxSize().padding(20.dp),
@@ -100,6 +101,7 @@ class MainActivity : ComponentActivity() {
 
                     Text("यो व्यक्तिगत अभिलेख मात्र हो; आधिकारिक कर बिजक होइन।")
                     Text("तपाईंको डाटा यस उपकरणमै रहन्छ।")
+                    BackupSection(Modifier.fillMaxWidth())
                     Text("Created and maintained by Khemraj Bhattarai")
                 }
 

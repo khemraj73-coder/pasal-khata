@@ -1,6 +1,7 @@
 # QA checklist
 - [ ] Money and ledger property tests green
 - [ ] Room migration/process death
+- [ ] Android encrypted export → delete all → restore drill (and wrong-password rejection)
 - [ ] No INTERNET; backup disabled
 - [ ] BS data cross-checked against two sources
 - [ ] Nepali content reviewed

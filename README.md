@@ -16,7 +16,7 @@ The Windows workflow runs JVM and desktop tests, compiles the app, builds an MSI
 
 The project has two clients: a Windows desktop edition (MSI) and an Android app. Desktop source includes the party ledger, inventory, sales, cashbook, reports, encrypted backup/restore, App Lock, audit/undo and BS↔AD dates; the `Windows Desktop Installer` workflow runs core and desktop tests, builds the MSI and performs an install/launch smoke test on a Windows runner.
 
-The Android app is an early preview with party/entry storage and a starter Compose UI. Its JVM core tests, lint and debug APK build run in CI, and the APK is available as the `pasal-khata-debug-apk` artifact of the latest [CI run](https://github.com/khemraj73-coder/pasal-khata/actions). No signed public release is claimed; this is not a stable release.
+The Android app is an early preview with party/entry storage, a starter Compose UI, encrypted backup export/restore and delete-all-data. Its JVM core tests, lint and debug APK build run in CI, and the APK is available as the `pasal-khata-debug-apk` artifact of the latest [CI run](https://github.com/khemraj73-coder/pasal-khata/actions). No signed public release is claimed; this is not a stable release.
 
 ## Important notice
 
@@ -24,7 +24,7 @@ This app is a personal record-keeping aid, not certified accounting or tax softw
 
 ## Privacy
 
-No INTERNET permission, analytics, ads, telemetry, remote APIs or crash reporting. Customer data stays in app-private storage. Automatic Android backup is disabled. On Android, encrypted export/restore and delete-all-data UI are not complete yet; the Windows desktop edition has encrypted backup/restore, but a delete-all-data control is still missing on both.
+No INTERNET permission, analytics, ads, telemetry, remote APIs or crash reporting. Customer data stays in app-private storage. Automatic Android backup is disabled. Android and the Windows desktop edition both provide encrypted manual backup/restore; the Android app also has delete-all-data, while a desktop delete-all-data control is still missing. Android and Windows backup files use different formats, so restore a backup on the same platform that created it.
 
 ## Build
 

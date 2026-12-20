@@ -10,7 +10,8 @@
 ## Android (`app/`)
 - [x] Room party/entry storage and starter Compose party/entry screen.
 - [x] No-INTERNET manifest gate, `allowBackup=false` and direct-dependency licence scan in CI.
-- [ ] Cashbook, inventory, sales, invoices, reports, audit/undo UI, encrypted export/restore, app lock, delete-all-data, migrations and device QA.
+- [x] Encrypted export/restore of a validated logical snapshot (AES-GCM/PBKDF2, Storage Access Framework) and delete-all-data UI.
+- [ ] Cashbook, inventory, sales, invoices, reports, audit/undo UI, app lock, migrations and device QA (including an export → delete → restore drill).
 
 ## Windows desktop (`desktop/`)
 - [x] Party ledger, inventory, single-item sales with stock checks, cashbook, summary/CSV reports and basic PDF invoice export.

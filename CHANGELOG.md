@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0 — 2026-12-20
+- Added encrypted backup export/restore to the Android app: a validated logical ledger snapshot is encrypted with the shared AES-GCM/PBKDF2 `BackupCrypto` primitive and written/read through the Storage Access Framework, so no storage permission is needed.
+- Added the Android delete-all-data control with confirmation, and clear a selected party when it no longer exists after a delete or restore.
+- Added the `BackupFormat` core codec (escaped text records, header/duplicate/orphan/type/amount validation) with roundtrip and rejection tests; restore decodes and validates the whole snapshot before replacing data in one Room transaction.
+- Android backups are not interchangeable with the Windows desktop `.pkb` backups: each platform restores its own format.
+- Raised the Android `minSdk` to 26 because the shared backup crypto needs `PBKDF2WithHmacSHA256` (Android 8.0+).
+- Unified the app, desktop, citation and metadata versions at 0.3.0.
+
 ## 0.2.0 — 2026-12-20
 - Added a Windows desktop edition (Compose Desktop, MSI): party ledger, inventory, single-item sales with stock checks, cashbook, summary/CSV reports and a basic PDF invoice export.
 - Added AES-GCM encrypted backup/restore with PBKDF2-HMAC-SHA256 keys, App Lock password verification, an audit log and Undo for the latest sale or cashbook entry.
