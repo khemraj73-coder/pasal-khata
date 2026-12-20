@@ -1,5 +1,7 @@
 # Final report — 2026-12-14
 
+> Historical snapshot from 2026-12-14. See [docs/PROGRESS.md](docs/PROGRESS.md) for current status; the Windows desktop edition has since added cashbook, inventory, sales, reports, encrypted backup/restore, App Lock and audit/undo.
+
 ## Delivered
 - Multi-module Kotlin project with pure JVM core and Android Compose app.
 - Integer-paisa Money, exact BigDecimal parsing, lakh/crore grouping, Nepali digit conversion and initial Nepali number words.

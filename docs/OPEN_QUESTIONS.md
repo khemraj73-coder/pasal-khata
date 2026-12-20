@@ -6,4 +6,4 @@
 - Confirm VAT/e-billing applicability, approved software/CBMS and invoice format with IRD/accountant.
 - Add OFL Noto Sans Devanagari font and licence.
 - Review Play data-safety policy and signing-key custody.
-- Local Gradle and Android SDK absent; CI/device QA pending.
+- No Gradle wrapper is committed (CI pins Gradle 9.6.0); physical-device QA is pending.

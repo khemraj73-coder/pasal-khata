@@ -1,2 +1,2 @@
 # Test plan
-Money precision/overflow; property-test balances equal active signed entries; AES-GCM roundtrip/tamper; BS table roundtrip/missing-date rejection; NPT zone. Android migration, crash safety, process death, 10k+ entries, privacy and accessibility.
+Money precision/overflow; property-test balances equal active signed entries; AES-GCM roundtrip/tamper; BS table full-range roundtrip/missing-date rejection; NPT zone. Desktop: inventory/sale/Undo stock restoration, cashbook Undo, App Lock and encrypted backup restore, MSI install/launch smoke test. Android migration, crash safety, process death, 10k+ entries, privacy and accessibility.

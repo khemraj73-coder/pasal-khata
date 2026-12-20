@@ -124,6 +124,7 @@ class DesktopFeatures(private val database:Path = Path.of(System.getProperty("us
   } finally {Files.deleteIfExists(temp)}
  }
  fun exportReportCsv(destination:Path) {
+  Files.createDirectories(destination.toAbsolutePath().parent)
   connect().use{c->c.createStatement().use{s->s.executeQuery("SELECT 'SALE' AS kind,invoice_no AS ref,customer AS detail,amount_paisa,bs_date,created FROM sales WHERE voided=0 UNION ALL SELECT 'CASH-'||direction,id,category||' '||note,amount_paisa,bs_date,created FROM cashbook WHERE voided=0 ORDER BY created DESC").use{r->Files.newBufferedWriter(destination).use{w->w.appendLine("Type,Reference,Details,AmountPaisa,BSDate,Created");while(r.next()){val row=(1..6).map{"\""+(r.getString(it)?: "").replace("\"","\"\"")+"\""};w.appendLine(row.joinToString(","))}}}}}
  }
  fun exportSalesPdf(destination:Path) {

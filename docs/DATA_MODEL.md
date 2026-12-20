@@ -1,2 +1,2 @@
 # Data model
-Party: id, name, phone, address, note, type, createdAt, deletedAt. Entry: id, partyId, amountPaisa, kind, note, createdAt, deletedAt, updatedAt. Planned: cash flow, categories, inventory, sales, invoice, audit event and reminder.
+Party: id, name, phone, address, note, type, createdAt, deletedAt. Entry: id, partyId, amountPaisa, kind, note, createdAt, deletedAt, updatedAt. The Windows desktop SQLite database is separate and adds products, sales, sale_items, cashbook, audit_log and app_config (see `desktop/src/main/kotlin/io/github/khemraj73coder/pasalkhata/desktop/DesktopFeatures.kt`). Planned: reminders and richer audit events.

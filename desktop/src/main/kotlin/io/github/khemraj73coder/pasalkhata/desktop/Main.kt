@@ -32,10 +32,21 @@ private class Store {
  fun addParty(n:String,p:String,k:String) { db().use { c -> c.prepareStatement("INSERT INTO parties(name,phone,kind,created) VALUES(?,?,?,?)").use { q -> q.setString(1,n.trim());q.setString(2,p.trim());q.setString(3,k);q.setString(4,LocalDateTime.now().toString());q.executeUpdate() } } }
  fun addTx(id:Long,a:Long,t:String,n:String) { require(a>0);db().use { c -> c.prepareStatement("INSERT INTO entries(party_id,amount_paisa,type,note,created) VALUES(?,?,?,?,?)").use { q -> q.setLong(1,id);q.setLong(2,a);q.setString(3,t);q.setString(4,n);q.setString(5,LocalDateTime.now().toString());q.executeUpdate() } } }
  fun tx(id:Long):List<Tx> = db().use { c -> c.prepareStatement("SELECT type,amount_paisa,note,created FROM entries WHERE party_id=? ORDER BY id DESC LIMIT 250").use { q -> q.setLong(1,id);q.executeQuery().use { r -> buildList { while(r.next()) add(Tx(r.getString(1),r.getLong(2),r.getString(3),r.getString(4))) } } } }
- fun export() { val target=Path.of(System.getProperty("user.home"),"Desktop","pasal-khata-export.csv");db().use { c -> c.createStatement().use { s -> s.executeQuery("SELECT p.name,p.phone,p.kind,e.type,e.amount_paisa,e.note,e.created FROM entries e JOIN parties p ON p.id=e.party_id ORDER BY e.id").use { r -> Files.newBufferedWriter(target).use { w -> w.appendLine("Party,Phone,Kind,Type,AmountPaisa,Note,Date");while(r.next()) { val row=(1..7).map { "\"" + (r.getString(it)?: "").replace("\"","""\""") + "\"" };w.appendLine(row.joinToString(",")) } } } } } }
+ fun export() { val target=Path.of(System.getProperty("user.home"),"Desktop","pasal-khata-export.csv");Files.createDirectories(target.toAbsolutePath().parent);db().use { c -> c.createStatement().use { s -> s.executeQuery("SELECT p.name,p.phone,p.kind,e.type,e.amount_paisa,e.note,e.created FROM entries e JOIN parties p ON p.id=e.party_id ORDER BY e.id").use { r -> Files.newBufferedWriter(target).use { w -> w.appendLine("Party,Phone,Kind,Type,AmountPaisa,Note,Date");while(r.next()) { val row=(1..7).map { "\"" + (r.getString(it)?: "").replace("\"","\"\"") + "\"" };w.appendLine(row.joinToString(",")) } } } } } }
 }
-internal fun cash(p:Long):String { val n=kotlin.math.abs(p);val whole=java.text.DecimalFormat("#,##,##0").format(n/100);return (if(p<0)"−" else "")+"रु. "+whole+"."+ (n%100).toString().padStart(2,'0') }
-internal fun paisa(s:String):Long { val x=s.trim().replace(",","").split(".");require(x.size<=2);val ru=x[0].ifBlank{"0"}.toLong();val pa=if(x.size==2)x[1].padEnd(2,'0').take(2).toLong() else 0;return Math.addExact(Math.multiplyExact(ru,100),pa) }
+internal fun cash(p:Long):String {
+ val n=kotlin.math.abs(p);val rupees=(n/100).toString()
+ val grouped=if(rupees.length<=3)rupees else { val tail=rupees.takeLast(3);var head=rupees.dropLast(3);val groups=mutableListOf<String>();while(head.length>2){groups.add(0,head.takeLast(2));head=head.dropLast(2)};if(head.isNotEmpty())groups.add(0,head);(groups+tail).joinToString(",") }
+ return (if(p<0)"−" else "")+"रु. "+grouped+"."+ (n%100).toString().padStart(2,'0')
+}
+internal fun paisa(s:String):Long {
+ val clean=s.trim().replace(",","");val negative=clean.startsWith("-");val body=clean.removePrefix("-").removePrefix("+");val x=body.split(".")
+ require(x.size<=2){"रकम सही ढाँचामा लेख्नुहोस्"}
+ val ru=x[0].ifBlank{"0"}.toLong();val decimals=x.getOrNull(1)?:""
+ require(decimals.length<=2&&decimals.all{it.isDigit()}){"रकममा बढीमा दुई दशमलव अंक राख्नुहोस्"}
+ val value=Math.addExact(Math.multiplyExact(ru,100),decimals.padEnd(2,'0').toLong())
+ return if(negative)-value else value
+}
 
 fun main()=application {
  val store=remember{Store()};val features=remember{DesktopFeatures()};var showBusiness by remember{mutableStateOf(false)};var unlocked by remember{mutableStateOf(!features.hasAppPassword())};var loginPassword by remember{mutableStateOf("")};var list by remember{mutableStateOf(store.parties())};var chosen by remember{mutableStateOf<Party?>(null)}

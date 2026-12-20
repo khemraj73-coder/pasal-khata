@@ -1,12 +1,25 @@
-# Progress — 2026-12-14
+# Progress — 2026-12-20
 
-- [x] Core money utilities, integer-paisa arithmetic and number formatting.
-- [x] Ledger balance rules and property-test suite.
-- [x] AES-GCM/PBKDF2 backup encryption primitive and tamper tests.
-- [x] Room party/entry schema and initial Compose party/entry flow.
-- [x] CI JVM tests, Android lint, debug APK build, no-INTERNET and licence declaration checks.
-- [ ] Verified BS/AD table and date UX.
-- [ ] Cashbook, inventory, sales, invoices/PDF, reminders and reports.
-- [ ] Full audit/undo, encrypted backup UI, app lock, import/export and delete-all-data.
-- [ ] Complete i18n, demo data, accessibility and 10k-entry/device hardening.
-- [ ] Signed release and store/F-Droid review.
+## Core (`core/`)
+- [x] Integer-paisa Money arithmetic, exact BigDecimal rupee parsing, lakh/crore grouping, Nepali digits and number words.
+- [x] Ledger balance rules with a deterministic property-test suite.
+- [x] AES-GCM/PBKDF2 backup encryption primitive with roundtrip and tamper tests.
+- [x] Verified-date-pair BS↔AD contract (rejects duplicate BS or AD mappings) and Asia/Kathmandu zone.
+- [ ] Native-speaker review of Nepali number words and UI strings.
+
+## Android (`app/`)
+- [x] Room party/entry storage and starter Compose party/entry screen.
+- [x] No-INTERNET manifest gate, `allowBackup=false` and direct-dependency licence scan in CI.
+- [ ] Cashbook, inventory, sales, invoices, reports, audit/undo UI, encrypted export/restore, app lock, delete-all-data, migrations and device QA.
+
+## Windows desktop (`desktop/`)
+- [x] Party ledger, inventory, single-item sales with stock checks, cashbook, summary/CSV reports and basic PDF invoice export.
+- [x] AES-GCM encrypted backup/restore, App Lock (PBKDF2), audit log and Undo for the latest sale or cashbook entry.
+- [x] Offline BS↔AD conversion for 1970–2100 BS with Devanagari input; the month-length table is adapted from an MPL-2.0 source.
+- [x] MSI packaging, install/launch/uninstall smoke test and optional Authenticode signing workflow.
+- [ ] Multi-line invoices, discounts/returns, purchase invoices, VAT controls, stock adjustments, full Undo coverage and manual clean-machine testing.
+- [ ] Independent cross-check of the BS table against two official calendar sources.
+- [ ] Signed public release (requires a publisher certificate) and payment/activation design.
+
+## Release
+- [ ] Signed release, store/F-Droid review and completed release checklist.

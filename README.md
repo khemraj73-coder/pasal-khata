@@ -14,7 +14,9 @@ The Windows workflow runs JVM and desktop tests, compiles the app, builds an MSI
 
 ## Current status
 
-The JVM core tests, Android lint and debug APK build pass in GitHub Actions. The APK is available as the `pasal-khata-debug-apk` artifact on the latest [CI run](https://github.com/khemraj73-coder/pasal-khata/actions/runs/49215033005). This is an early preview, not a stable public release.
+The project has two clients: a Windows desktop edition (MSI) and an Android app. Desktop source includes the party ledger, inventory, sales, cashbook, reports, encrypted backup/restore, App Lock, audit/undo and BS↔AD dates; the `Windows Desktop Installer` workflow runs core and desktop tests, builds the MSI and performs an install/launch smoke test on a Windows runner.
+
+The Android app is an early preview with party/entry storage and a starter Compose UI. Its JVM core tests, lint and debug APK build run in CI, and the APK is available as the `pasal-khata-debug-apk` artifact of the latest [CI run](https://github.com/khemraj73-coder/pasal-khata/actions). No signed public release is claimed; this is not a stable release.
 
 ## Important notice
 
@@ -22,7 +24,7 @@ This app is a personal record-keeping aid, not certified accounting or tax softw
 
 ## Privacy
 
-No INTERNET permission, analytics, ads, telemetry, remote APIs or crash reporting. Customer data stays in app-private storage. Automatic Android backup is disabled. Encrypted export/restore and delete-all-data UI are not complete yet.
+No INTERNET permission, analytics, ads, telemetry, remote APIs or crash reporting. Customer data stays in app-private storage. Automatic Android backup is disabled. On Android, encrypted export/restore and delete-all-data UI are not complete yet; the Windows desktop edition has encrypted backup/restore, but a delete-all-data control is still missing on both.
 
 ## Build
 
@@ -32,7 +34,7 @@ Install JDK 17+, Gradle 9.6.0 and Android SDK Platform 36. Target SDK is Android
 gradle :core:test :app:lint :app:assembleDebug
 ```
 
-The debug APK is at `app/build/outputs/apk/debug/app-debug.apk`.
+The debug APK is at `app/build/outputs/apk/debug/app-debug.apk`. The Windows desktop MSI is built on Windows with `gradle :desktop:packageMsi` (see the [desktop guide](docs/WINDOWS_DESKTOP.md)).
 
 ## Contact
 

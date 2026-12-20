@@ -6,6 +6,6 @@
 - Room uses KSP 2.2.10-2.0.2; android.disallowKotlinSourceSets=false is set for the current KSP-generated source-set registration.
 - Money is integer paisa Long; rupee parsing uses exact BigDecimal scale.
 - Customer CREDIT_GIVEN and supplier CREDIT_RECEIVED increase their respective balances.
-- BS conversion throws without a verified daily table; no guessed dates.
+- BS conversion in `core` accepts only verified date pairs and throws otherwise; the Windows desktop app uses a sourced 1970–2100 month-length table that still needs independent cross-checking.
 - VAT is configurable; 13% is only a suggested default, not tax advice.
 - No network, cloud, accounts, ads or Android backup.
