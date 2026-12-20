@@ -44,4 +44,22 @@ class DesktopFeaturesTest {
   store.restoreEncrypted(backup,"backup-pass-123")
   assertEquals(listOf("तेल"),store.products().map{it.name})
  }
+
+ @Test fun createsIndexesForRecentLedgerQueries() {
+  val dir=Files.createTempDirectory("pasal-index-test")
+  val db=dir.resolve("ledger.db")
+  DesktopFeatures(db)
+  java.sql.DriverManager.getConnection("jdbc:sqlite:$db").use { connection ->
+   fun indexes(table:String):Set<String> = connection.createStatement().use { statement ->
+    statement.executeQuery("PRAGMA index_list('$table')").use { rows ->
+     buildSet { while(rows.next()) add(rows.getString("name")) }
+    }
+   }
+   assertTrue("idx_products_name" in indexes("products"))
+   assertTrue("idx_cashbook_active_recent" in indexes("cashbook"))
+   assertTrue("idx_sales_active_recent" in indexes("sales"))
+   assertTrue("idx_audit_recent" in indexes("audit_log"))
+  }
+ }
+
 }
