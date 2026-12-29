@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.5.0 — 2026-12-29
+- दैनिक स्वचालित अपडेट (नयाँ संस्करण जारी)
+
 ## 0.3.0 — 2026-12-20
 - Added encrypted backup export/restore to the Android app: a validated logical ledger snapshot is encrypted with the shared AES-GCM/PBKDF2 `BackupCrypto` primitive and written/read through the Storage Access Framework, so no storage permission is needed.
 - Added the Android delete-all-data control with confirmation, and clear a selected party when it no longer exists after a delete or restore.

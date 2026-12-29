@@ -1,6 +1,6 @@
 plugins { id("com.android.application"); id("org.jetbrains.kotlin.plugin.compose"); id("com.google.devtools.ksp") }
 android { namespace="io.github.khemraj73coder.pasalkhata"; compileSdk=36
- defaultConfig { applicationId="io.github.khemraj73coder.pasalkhata"; minSdk=26; targetSdk=37; versionCode=4; versionName="0.4.0" }
+ defaultConfig { applicationId="io.github.khemraj73coder.pasalkhata"; minSdk=26; targetSdk=37; versionCode=5; versionName="0.5.0" }
  buildFeatures { compose=true }
 }
 dependencies {
