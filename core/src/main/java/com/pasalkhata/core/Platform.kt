@@ -8,7 +8,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 
 object PasalKhataPlatform {
-    const val VERSION = "2.0.0"
+    const val VERSION = "0.4.0"
     
     val platformName: String
         get() = when {

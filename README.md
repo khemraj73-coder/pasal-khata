@@ -1,8 +1,8 @@
-# Pasal Khata v2.0.0
+# Pasal Khata v0.4.0
 
 साना पसलका लागि अफलाइन खाता एप - Android, Desktop, Web, iOS सबै प्लेटफर्म।
 
-## नयाँ फिचर (v2.0.0)
+## नयाँ फिचर (v0.4.0)
 - मल्टीप्लेटफर्म कोर (`core/src/main/java/com/pasalkhata/core/Platform.kt`)
 - बिलिंग, इनभेन्टरी, ग्राहक, रिपोर्ट मोड्युल
 - स्वचालित अपडेट सपोर्ट
